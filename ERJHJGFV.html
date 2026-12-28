@@ -1,0 +1,1171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>STOXOVA — Next-Gen Market Terminal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #06080d;
+      --bg-glow: rgba(0, 229, 155, 0.08);
+      --surface: #0d1119;
+      --surface-2: #121824;
+      --surface-3: #182030;
+      --border: rgba(148, 163, 184, 0.12);
+      --border-strong: rgba(148, 163, 184, 0.24);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --dim: #64748b;
+      --nova: #00e59b;
+      --nova-dim: rgba(0, 229, 155, 0.14);
+      --cyan: #38bdf8;
+      --bear: #ff4d6a;
+      --bear-dim: rgba(255, 77, 106, 0.14);
+      --amber: #f5b700;
+      --radius: 14px;
+      --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+      --sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(60% 45% at 20% -5%, rgba(0, 229, 155, 0.11), transparent 60%),
+        radial-gradient(50% 40% at 85% 0%, rgba(56, 189, 248, 0.09), transparent 60%);
+      z-index: 0;
+    }
+
+    .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+    .pos { color: var(--nova); }
+    .neg { color: var(--bear); }
+
+    /* Ticker Tape */
+    .ticker-wrap {
+      position: relative;
+      z-index: 20;
+      border-bottom: 1px solid var(--border);
+      background: rgba(6, 8, 13, 0.92);
+      overflow: hidden;
+      height: 32px;
+      display: flex;
+      align-items: center;
+    }
+    .ticker-track {
+      display: flex;
+      gap: 28px;
+      white-space: nowrap;
+      animation: marquee 38s linear infinite;
+      padding-left: 16px;
+    }
+    .ticker-wrap:hover .ticker-track { animation-play-state: paused; }
+    .ticker-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .ticker-sym { font-weight: 700; color: var(--text); letter-spacing: 0.03em; }
+    @keyframes marquee {
+      from { transform: translateX(0); }
+      to { transform: translateX(-50%); }
+    }
+
+    /* Top Nav */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 15;
+      background: rgba(6, 8, 13, 0.78);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text);
+    }
+    .brand-logo {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--nova), var(--cyan));
+      display: grid;
+      place-items: center;
+      box-shadow: 0 0 22px rgba(0, 229, 155, 0.3);
+    }
+    .brand-name {
+      font-weight: 800;
+      font-size: 18px;
+      letter-spacing: 0.09em;
+      background: linear-gradient(90deg, #fff, #b9f7e1 65%, var(--cyan));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .brand-tag {
+      font-size: 10px;
+      color: var(--nova);
+      border: 1px solid rgba(0, 229, 155, 0.3);
+      background: var(--nova-dim);
+      padding: 2px 6px;
+      border-radius: 999px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+    }
+
+    .nav-actions { display: flex; align-items: center; gap: 10px; }
+    .search-trigger {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      cursor: pointer;
+      min-width: 220px;
+      justify-content: space-between;
+      transition: border-color 0.2s, background 0.2s;
+    }
+    .search-trigger:hover { border-color: var(--border-strong); background: var(--surface-2); }
+    .kbd {
+      font-family: var(--mono);
+      font-size: 11px;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: var(--surface-3);
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 8px 13px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
+    .btn:hover { background: var(--surface-2); border-color: var(--border-strong); }
+    .live-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--nova);
+      box-shadow: 0 0 10px var(--nova);
+      animation: pulse 1.8s infinite;
+    }
+    .live-dot.paused { background: var(--dim); box-shadow: none; animation: none; }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
+    }
+
+    /* Main Layout */
+    main {
+      position: relative;
+      z-index: 1;
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 20px;
+      display: grid;
+      gap: 16px;
+    }
+
+    /* KPI Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .card {
+      background: linear-gradient(180deg, rgba(18, 24, 36, 0.9), rgba(13, 17, 25, 0.96));
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+    }
+    .kpi-label { font-size: 12px; color: var(--muted); font-weight: 500; margin-bottom: 8px; }
+    .kpi-val { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; }
+    .kpi-sub { font-size: 12px; margin-top: 6px; display: flex; align-items: center; gap: 6px; }
+
+    /* Workspace Grid */
+    .workspace {
+      display: grid;
+      grid-template-columns: 320px minmax(0, 1fr) 320px;
+      gap: 16px;
+      align-items: start;
+    }
+
+    .panel-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+    }
+
+    /* Watchlist */
+    .filter-input {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 9px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      margin-bottom: 10px;
+      outline: none;
+    }
+    .filter-input:focus { border-color: rgba(0, 229, 155, 0.5); }
+    .chips { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+    .chip {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .chip.active { background: var(--nova-dim); color: var(--nova); border-color: rgba(0, 229, 155, 0.4); }
+
+    .watch-list { display: grid; gap: 6px; max-height: 490px; overflow-y: auto; padding-right: 2px; }
+    .watch-row {
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      align-items: center;
+      gap: 10px;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .watch-row:hover { background: var(--surface-2); }
+    .watch-row.active { background: var(--surface-3); border-color: rgba(0, 229, 155, 0.35); }
+    .sym { font-weight: 700; font-size: 13.5px; }
+    .comp { font-size: 11.5px; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 110px; }
+    .price-col { text-align: right; }
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 6px;
+      border-radius: 6px;
+      margin-top: 2px;
+    }
+    .badge.pos { background: var(--nova-dim); color: var(--nova); }
+    .badge.neg { background: var(--bear-dim); color: var(--bear); }
+
+    .flash-up { animation: flashUp 0.65s ease; }
+    .flash-down { animation: flashDown 0.65s ease; }
+    @keyframes flashUp { 0% { background: rgba(0, 229, 155, 0.2); } 100% { background: transparent; } }
+    @keyframes flashDown { 0% { background: rgba(255, 77, 106, 0.2); } 100% { background: transparent; } }
+
+    /* Center Chart */
+    .asset-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .asset-title { display: flex; align-items: center; gap: 12px; }
+    .asset-icon {
+      width: 42px; height: 42px; border-radius: 12px;
+      background: linear-gradient(135deg, rgba(0,229,155,0.2), rgba(56,189,248,0.2));
+      border: 1px solid var(--border-strong);
+      display: grid; place-items: center;
+      font-weight: 800; font-size: 14px; color: var(--nova);
+    }
+    .asset-price { font-size: 32px; font-weight: 700; letter-spacing: -0.03em; margin-top: 6px; }
+    .tf-group {
+      display: inline-flex;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 2px;
+    }
+    .tf-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+    .tf-btn.active { background: var(--surface-3); color: var(--nova); }
+
+    .chart-box {
+      position: relative;
+      height: 290px;
+      width: 100%;
+      margin: 8px 0 14px;
+    }
+    .chart-box svg { width: 100%; height: 100%; display: block; overflow: visible; }
+    .chart-tooltip {
+      position: absolute;
+      pointer-events: none;
+      top: 10px;
+      left: 12px;
+      background: rgba(6, 8, 13, 0.9);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 12px;
+      opacity: 0;
+      transition: opacity 0.12s;
+    }
+
+    .metrics-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      border-top: 1px solid var(--border);
+      padding-top: 14px;
+    }
+    .m-item span { display: block; font-size: 11px; color: var(--dim); margin-bottom: 4px; }
+    .m-item strong { font-size: 13px; }
+
+    /* Trade Ticket */
+    .side-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+      margin-bottom: 14px;
+    }
+    .side-tab {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 13px;
+      padding: 8px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .side-tab.active.buy { background: var(--nova-dim); color: var(--nova); }
+    .side-tab.active.sell { background: var(--bear-dim); color: var(--bear); }
+
+    .field { margin-bottom: 12px; }
+    .field label { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+    .field input, .field select {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-family: var(--mono);
+      font-size: 14px;
+      outline: none;
+    }
+    .field input:focus, .field select:focus { border-color: rgba(0, 229, 155, 0.5); }
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12.5px;
+      color: var(--muted);
+      padding: 6px 0;
+    }
+    .summary-row.total {
+      border-top: 1px solid var(--border);
+      margin-top: 4px;
+      padding-top: 10px;
+      color: var(--text);
+      font-weight: 700;
+      font-size: 14px;
+    }
+    .order-btn {
+      width: 100%;
+      margin-top: 12px;
+      border: none;
+      padding: 12px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.1s, opacity 0.2s;
+    }
+    .order-btn:active { transform: scale(0.985); }
+    .order-btn.buy { background: linear-gradient(135deg, var(--nova), #12c99f); color: #03150e; }
+    .order-btn.sell { background: linear-gradient(135deg, var(--bear), #e11d48); color: #fff; }
+    .toast {
+      margin-top: 10px;
+      font-size: 12px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      display: none;
+    }
+    .toast.show { display: block; background: var(--surface-3); border: 1px solid var(--border-strong); }
+
+    /* Alerts List */
+    .alerts-card { margin-top: 16px; }
+    .alert-form { display: flex; gap: 6px; margin-bottom: 10px; }
+    .alert-form input {
+      flex: 1;
+      min-width: 0;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-family: var(--mono);
+      font-size: 12.5px;
+    }
+    .alert-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      margin-bottom: 6px;
+    }
+    .del-btn { background: none; border: none; color: var(--dim); cursor: pointer; font-size: 15px; }
+    .del-btn:hover { color: var(--bear); }
+
+    /* Command Palette */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(2, 4, 8, 0.72);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: flex-start;
+      justify-content: center;
+      padding-top: 12vh;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: min(520px, 92vw);
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.65);
+    }
+    .modal input {
+      width: 100%;
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid var(--border);
+      padding: 15px 18px;
+      font-size: 15px;
+      color: var(--text);
+      outline: none;
+    }
+    .cmd-list { max-height: 300px; overflow-y: auto; padding: 6px; }
+    .cmd-item {
+      display: flex;
+      justify-content: space-between;
+      padding: 10px 12px;
+      border-radius: 9px;
+      cursor: pointer;
+    }
+    .cmd-item:hover { background: var(--surface-3); }
+
+    /* Bottom Sentiment Strip */
+    .sub-grid { display: grid; grid-template-columns: 1.5fr 1fr; gap: 16px; margin-top: 16px; }
+    .sentiment-bar {
+      height: 10px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--bear), var(--amber), var(--nova));
+      position: relative;
+      margin: 14px 0 8px;
+    }
+    .sentiment-pin {
+      position: absolute;
+      top: -4px;
+      width: 6px;
+      height: 18px;
+      border-radius: 4px;
+      background: #fff;
+      box-shadow: 0 0 10px rgba(255,255,255,0.8);
+      transform: translateX(-50%);
+    }
+    .hold-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    .hold-table th { text-align: left; color: var(--dim); font-weight: 600; padding: 6px 4px; border-bottom: 1px solid var(--border); }
+    .hold-table td { padding: 9px 4px; border-bottom: 1px solid rgba(148,163,184,0.06); }
+    .hold-table tr:last-child td { border-bottom: none; }
+
+    @media (max-width: 1120px) {
+      .workspace { grid-template-columns: 1fr; }
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .sub-grid { grid-template-columns: 1fr; }
+      .search-trigger { min-width: auto; }
+    }
+    @media (max-width: 560px) {
+      .kpi-grid { grid-template-columns: 1fr; }
+      .metrics-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .brand-tag, .search-trigger .label-txt { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Scrolling Ticker -->
+  <div class="ticker-wrap" aria-label="Market ticker tape">
+    <div class="ticker-track" id="tickerTrack"></div>
+  </div>
+
+  <!-- Navbar -->
+  <header>
+    <div class="nav">
+      <a class="brand" href="#">
+        <div class="brand-logo" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <path d="M4 16.5L9.5 11L13.5 14.5L20 7.5" stroke="#03150e" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M15.5 7.5H20V12" stroke="#03150e" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <span class="brand-name">STOXOVA</span>
+        <span class="brand-tag">PRO</span>
+      </a>
+
+      <div class="nav-actions">
+        <button class="search-trigger" id="openCmd" type="button">
+          <span class="label-txt">Search symbols…</span>
+          <span class="kbd">⌘K</span>
+        </button>
+        <button class="btn" id="toggleLive" type="button" title="Toggle simulated live prices">
+          <span class="live-dot" id="liveDot"></span>
+          <span id="liveLabel">Live</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Portfolio KPI Strip -->
+    <section class="kpi-grid">
+      <div class="card">
+        <div class="kpi-label">Portfolio Value</div>
+        <div class="kpi-val mono" id="kpiValue">$0.00</div>
+        <div class="kpi-sub mono" id="kpiPnl">+$0.00 (0.00%)</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">Buying Power</div>
+        <div class="kpi-val mono" id="kpiCash">$25,000.00</div>
+        <div class="kpi-sub" style="color:var(--muted)">Simulated paper cash</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">Active Positions</div>
+        <div class="kpi-val mono" id="kpiPositions">0</div>
+        <div class="kpi-sub" style="color:var(--muted)">Instant execution</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">Active Price Alerts</div>
+        <div class="kpi-val mono" id="kpiAlerts">0</div>
+        <div class="kpi-sub" style="color:var(--muted)">Saved locally</div>
+      </div>
+    </section>
+
+    <!-- 3-Column Trading Workspace -->
+    <section class="workspace">
+      <!-- Left: Watchlist -->
+      <aside class="card">
+        <div class="panel-title">
+          <span>Watchlist</span>
+          <span class="mono" style="font-size:11px" id="watchCount">8</span>
+        </div>
+        <input class="filter-input" id="watchSearch" type="text" placeholder="Filter ticker or company…" />
+        <div class="chips" id="sectorChips">
+          <button class="chip active" data-sector="All">All</button>
+          <button class="chip" data-sector="Tech">Tech</button>
+          <button class="chip" data-sector="Finance">Finance</button>
+          <button class="chip" data-sector="Crypto">Crypto</button>
+        </div>
+        <div class="watch-list" id="watchList"></div>
+      </aside>
+
+      <!-- Center: Chart + Holdings -->
+      <div>
+        <div class="card">
+          <div class="asset-header">
+            <div>
+              <div class="asset-title">
+                <div class="asset-icon" id="assetIcon">NV</div>
+                <div>
+                  <div style="display:flex;align-items:center;gap:8px">
+                    <h1 style="font-size:20px;font-weight:800" id="assetSym">NVDA</h1>
+                    <span class="chip" id="assetSector">Tech</span>
+                  </div>
+                  <div style="font-size:13px;color:var(--muted)" id="assetName">NVIDIA Corporation</div>
+                </div>
+              </div>
+              <div style="display:flex;align-items:baseline;gap:12px;flex-wrap:wrap">
+                <div class="asset-price mono" id="assetPrice">$0.00</div>
+                <div class="mono" id="assetChange" style="font-size:14px;font-weight:600">+$0.00 (0.00%)</div>
+              </div>
+            </div>
+
+            <div class="tf-group" id="tfGroup">
+              <button class="tf-btn active" data-tf="1D">1D</button>
+              <button class="tf-btn" data-tf="1W">1W</button>
+              <button class="tf-btn" data-tf="1M">1M</button>
+              <button class="tf-btn" data-tf="1Y">1Y</button>
+            </div>
+          </div>
+
+          <div class="chart-box" id="chartBox">
+            <svg id="mainChart" viewBox="0 0 760 280" preserveAspectRatio="none"></svg>
+            <div class="chart-tooltip mono" id="chartTooltip"></div>
+          </div>
+
+          <div class="metrics-strip">
+            <div class="m-item"><span>Day High</span><strong class="mono" id="mHigh">$0.00</strong></div>
+            <div class="m-item"><span>Day Low</span><strong class="mono" id="mLow">$0.00</strong></div>
+            <div class="m-item"><span>Volume</span><strong class="mono" id="mVol">—</strong></div>
+            <div class="m-item"><span>Market Cap</span><strong class="mono" id="mCap">—</strong></div>
+          </div>
+        </div>
+
+        <div class="sub-grid">
+          <div class="card">
+            <div class="panel-title"><span>Your Positions</span></div>
+            <table class="hold-table">
+              <thead>
+                <tr><th>Asset</th><th>Qty</th><th>Avg</th><th>Value</th><th>P&amp;L</th></tr>
+              </thead>
+              <tbody id="holdingsBody"></tbody>
+            </table>
+          </div>
+          <div class="card">
+            <div class="panel-title">
+              <span>Market Pulse</span>
+              <span class="pos mono">Bullish</span>
+            </div>
+            <div style="font-size:28px;font-weight:800" class="mono">68 <span style="font-size:13px;color:var(--muted);font-weight:500">/ 100</span></div>
+            <div class="sentiment-bar"><div class="sentiment-pin" style="left:68%"></div></div>
+            <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--dim)">
+              <span>Fear</span><span>Neutral</span><span>Greed</span>
+            </div>
+            <p style="font-size:12px;color:var(--muted);margin-top:12px;line-height:1.5">
+              Demo feed active. Swap the mock ticker array with your live WebSocket/REST API endpoint for real-time quotes.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Order Ticket & Alerts -->
+      <div>
+        <aside class="card">
+          <div class="panel-title">
+            <span>Quick Trade</span>
+            <span class="mono" id="ticketSym">NVDA</span>
+          </div>
+
+          <div class="side-tabs">
+            <button class="side-tab active buy" id="tabBuy" type="button">Buy</button>
+            <button class="side-tab sell" id="tabSell" type="button">Sell</button>
+          </div>
+
+          <div class="field">
+            <label for="orderType"><span>Order Type</span></label>
+            <select id="orderType">
+              <option value="market">Market Order</option>
+              <option value="limit">Limit Order</option>
+            </select>
+          </div>
+
+          <div class="field" id="limitField" style="display:none">
+            <label for="limitPrice"><span>Limit Price ($)</span></label>
+            <input id="limitPrice" type="number" step="0.01" min="0.01" />
+          </div>
+
+          <div class="field">
+            <label for="orderQty">
+              <span>Quantity</span>
+              <span class="mono" id="ownedHint">Owned: 0</span>
+            </label>
+            <input id="orderQty" type="number" min="0.01" step="1" value="5" />
+          </div>
+
+          <div class="summary-row"><span>Execution Price</span><span class="mono" id="sumPrice">$0.00</span></div>
+          <div class="summary-row"><span>Commission</span><span class="mono pos">$0.00</span></div>
+          <div class="summary-row total"><span>Estimated Total</span><span class="mono" id="sumTotal">$0.00</span></div>
+
+          <button class="order-btn buy" id="submitOrder" type="button">Place Buy Order</button>
+          <div class="toast" id="orderToast"></div>
+        </aside>
+
+        <aside class="card alerts-card">
+          <div class="panel-title">
+            <span>Price Alerts</span>
+            <span class="mono" id="alertSym">NVDA</span>
+          </div>
+          <div class="alert-form">
+            <input id="alertTarget" type="number" step="0.01" placeholder="Target price $" />
+            <button class="btn" id="addAlert" type="button" style="padding:8px 12px">+ Add</button>
+          </div>
+          <div id="alertList"></div>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <!-- Command Palette -->
+  <div class="modal-backdrop" id="cmdModal">
+    <div class="modal">
+      <input id="cmdInput" type="text" placeholder="Jump to symbol (e.g. AAPL, BTC, NVDA)…" />
+      <div class="cmd-list" id="cmdList"></div>
+    </div>
+  </div>
+
+  <script>
+    const ASSETS = [
+      { sym: 'NVDA', name: 'NVIDIA Corp.', sector: 'Tech', price: 142.85, base: 138.90, vol: '48.2M', cap: '$3.51T' },
+      { sym: 'AAPL', name: 'Apple Inc.', sector: 'Tech', price: 234.12, base: 232.00, vol: '39.6M', cap: '$3.56T' },
+      { sym: 'MSFT', name: 'Microsoft Corp.', sector: 'Tech', price: 446.50, base: 449.20, vol: '21.4M', cap: '$3.32T' },
+      { sym: 'TSLA', name: 'Tesla Inc.', sector: 'Tech', price: 328.40, base: 319.10, vol: '74.1M', cap: '$1.04T' },
+      { sym: 'JPM',  name: 'JPMorgan Chase', sector: 'Finance', price: 248.75, base: 246.30, vol: '9.8M', cap: '$702B' },
+      { sym: 'V',    name: 'Visa Inc.', sector: 'Finance', price: 318.20, base: 319.80, vol: '6.2M', cap: '$631B' },
+      { sym: 'BTC',  name: 'Bitcoin / USD', sector: 'Crypto', price: 96420.00, base: 94100.00, vol: '$38.4B', cap: '$1.91T' },
+      { sym: 'ETH',  name: 'Ethereum / USD', sector: 'Crypto', price: 3485.60, base: 3512.00, vol: '$19.2B', cap: '$419B' },
+    ];
+
+    const TF_POINTS = { '1D': 48, '1W': 42, '1M': 50, '1Y': 60 };
+    const TF_VOL = { '1D': 0.008, '1W': 0.022, '1M': 0.048, '1Y': 0.12 };
+
+    // Generate smooth deterministic-ish histories per timeframe
+    function makeSeries(price, base, tf) {
+      const n = TF_POINTS[tf];
+      const vol = TF_VOL[tf];
+      const pts = [];
+      let cur = base;
+      for (let i = 0; i < n - 1; i++) {
+        const drift = (price - cur) / (n - i);
+        cur += drift + (Math.random() - 0.5) * price * vol * 0.45;
+        pts.push(Math.max(cur, price * 0.5));
+      }
+      pts.push(price);
+      return pts;
+    }
+
+    const state = {
+      selected: 'NVDA',
+      sector: 'All',
+      query: '',
+      tf: '1D',
+      side: 'buy',
+      live: true,
+      cash: 25000,
+      holdings: {
+        NVDA: { qty: 12, avg: 128.50 },
+        AAPL: { qty: 10, avg: 221.40 },
+        BTC:  { qty: 0.05, avg: 88200.00 }
+      },
+      alerts: JSON.parse(localStorage.getItem('stoxova_alerts') || '[]'),
+      series: {}
+    };
+
+    ASSETS.forEach(a => {
+      state.series[a.sym] = {};
+      Object.keys(TF_POINTS).forEach(tf => {
+        state.series[a.sym][tf] = makeSeries(a.price, a.base, tf);
+      });
+    });
+
+    const fmt = (n) => '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const getAsset = (sym) => ASSETS.find(a => a.sym === sym);
+
+    function sparkSvg(pts, up) {
+      const w = 64, h = 24;
+      const min = Math.min(...pts), max = Math.max(...pts), rng = max - min || 1;
+      const d = pts.map((p, i) => `${(i / (pts.length - 1)) * w},${h - 2 - ((p - min) / rng) * (h - 4)}`).join(' ');
+      const col = up ? '#00e59b' : '#ff4d6a';
+      return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><polyline fill="none" stroke="${col}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" points="${d}"/></svg>`;
+    }
+
+    function renderTicker() {
+      const items = ASSETS.map(a => {
+        const pct = ((a.price - a.base) / a.base) * 100;
+        const cls = pct >= 0 ? 'pos' : 'neg';
+        return `<span class="ticker-item" data-sym="${a.sym}">
+          <span class="ticker-sym">${a.sym}</span>
+          <span class="mono">${fmt(a.price)}</span>
+          <span class="mono ${cls}">${pct >= 0 ? '+' : ''}${pct.toFixed(2)}%</span>
+        </span>`;
+      }).join('');
+      const track = document.getElementById('tickerTrack');
+      track.innerHTML = items + items;
+      track.querySelectorAll('.ticker-item').forEach(el => {
+        el.onclick = () => selectAsset(el.dataset.sym);
+      });
+    }
+
+    function renderWatchlist(flashMap = {}) {
+      const filtered = ASSETS.filter(a => {
+        const sOk = state.sector === 'All' || a.sector === state.sector;
+        const q = state.query.trim().toLowerCase();
+        const qOk = !q || a.sym.toLowerCase().includes(q) || a.name.toLowerCase().includes(q);
+        return sOk && qOk;
+      });
+      document.getElementById('watchCount').textContent = filtered.length;
+      const list = document.getElementById('watchList');
+      list.innerHTML = filtered.map(a => {
+        const pct = ((a.price - a.base) / a.base) * 100;
+        const up = pct >= 0;
+        const flash = flashMap[a.sym] || '';
+        return `<div class="watch-row ${a.sym === state.selected ? 'active' : ''} ${flash}" data-sym="${a.sym}">
+          <div>
+            <div class="sym">${a.sym}</div>
+            <div class="comp">${a.name}</div>
+          </div>
+          ${sparkSvg(state.series[a.sym]['1D'].slice(-20), up)}
+          <div class="price-col">
+            <div class="mono" style="font-size:13px;font-weight:600">${fmt(a.price)}</div>
+            <span class="badge mono ${up ? 'pos' : 'neg'}">${up ? '+' : ''}${pct.toFixed(2)}%</span>
+          </div>
+        </div>`;
+      }).join('');
+      list.querySelectorAll('.watch-row').forEach(row => {
+        row.onclick = () => selectAsset(row.dataset.sym);
+      });
+    }
+
+    function renderChart() {
+      const a = getAsset(state.selected);
+      const pts = state.series[a.sym][state.tf];
+      const svg = document.getElementById('mainChart');
+      const W = 760, H = 280, pad = 14;
+      const min = Math.min(...pts), max = Math.max(...pts), rng = max - min || 1;
+      const up = pts[pts.length - 1] >= pts[0];
+      const stroke = up ? '#00e59b' : '#ff4d6a';
+
+      const coords = pts.map((p, i) => [
+        (i / (pts.length - 1)) * W,
+        pad + (1 - (p - min) / rng) * (H - pad * 2)
+      ]);
+      const linePath = coords.map((c, i) => `${i === 0 ? 'M' : 'L'}${c[0].toFixed(1)},${c[1].toFixed(1)}`).join(' ');
+      const areaPath = `${linePath} L${W},${H} L0,${H} Z`;
+
+      const gridLines = [0.2, 0.4, 0.6, 0.8].map(r =>
+        `<line x1="0" y1="${H * r}" x2="${W}" y2="${H * r}" stroke="rgba(148,163,184,0.08)" stroke-dasharray="4 4"/>`
+      ).join('');
+
+      svg.innerHTML = `
+        <defs>
+          <linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="${stroke}" stop-opacity="0.28"/>
+            <stop offset="100%" stop-color="${stroke}" stop-opacity="0"/>
+          </linearGradient>
+        </defs>
+        ${gridLines}
+        <path d="${areaPath}" fill="url(#areaGrad)"/>
+        <path d="${linePath}" fill="none" stroke="${stroke}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+        <circle id="hoverDot" cx="-20" cy="-20" r="5" fill="${stroke}" stroke="#06080d" stroke-width="2"/>
+        <line id="hoverLine" x1="-10" y1="0" x2="-10" y2="${H}" stroke="rgba(241,245,249,0.22)" stroke-dasharray="3 3"/>
+      `;
+
+      const box = document.getElementById('chartBox');
+      const tip = document.getElementById('chartTooltip');
+      box.onmousemove = (e) => {
+        const rect = box.getBoundingClientRect();
+        const rel = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+        const idx = Math.round(rel * (pts.length - 1));
+        const [cx, cy] = coords[idx];
+        svg.getElementById('hoverDot').setAttribute('cx', cx);
+        svg.getElementById('hoverDot').setAttribute('cy', cy);
+        svg.getElementById('hoverLine').setAttribute('x1', cx);
+        svg.getElementById('hoverLine').setAttribute('x2', cx);
+        tip.style.opacity = 1;
+        tip.innerHTML = `<strong>${fmt(pts[idx])}</strong> <span style="color:var(--dim)">· ${state.tf} pt ${idx + 1}/${pts.length}</span>`;
+      };
+      box.onmouseleave = () => {
+        tip.style.opacity = 0;
+        svg.getElementById('hoverDot')?.setAttribute('cx', -20);
+        svg.getElementById('hoverLine')?.setAttribute('x1', -10);
+        svg.getElementById('hoverLine')?.setAttribute('x2', -10);
+      };
+
+      const diff = a.price - a.base;
+      const pct = (diff / a.base) * 100;
+      document.getElementById('assetIcon').textContent = a.sym.slice(0, 2);
+      document.getElementById('assetSym').textContent = a.sym;
+      document.getElementById('assetName').textContent = a.name;
+      document.getElementById('assetSector').textContent = a.sector;
+      document.getElementById('assetPrice').textContent = fmt(a.price);
+      const ch = document.getElementById('assetChange');
+      ch.textContent = `${diff >= 0 ? '+' : ''}${fmt(Math.abs(diff)).replace('$', diff >= 0 ? '$' : '-$')} (${pct >= 0 ? '+' : ''}${pct.toFixed(2)}%)`;
+      ch.className = 'mono ' + (diff >= 0 ? 'pos' : 'neg');
+
+      document.getElementById('mHigh').textContent = fmt(max);
+      document.getElementById('mLow').textContent = fmt(min);
+      document.getElementById('mVol').textContent = a.vol;
+      document.getElementById('mCap').textContent = a.cap;
+    }
+
+    function renderTicket() {
+      const a = getAsset(state.selected);
+      document.getElementById('ticketSym').textContent = a.sym;
+      document.getElementById('alertSym').textContent = a.sym;
+      const owned = state.holdings[a.sym]?.qty || 0;
+      document.getElementById('ownedHint').textContent = `Owned: ${owned}`;
+
+      const isLimit = document.getElementById('orderType').value === 'limit';
+      document.getElementById('limitField').style.display = isLimit ? 'block' : 'none';
+      const limitInput = document.getElementById('limitPrice');
+      if (isLimit && !limitInput.value) limitInput.value = a.price.toFixed(2);
+
+      const execPrice = isLimit ? (parseFloat(limitInput.value) || a.price) : a.price;
+      const qty = Math.max(0, parseFloat(document.getElementById('orderQty').value) || 0);
+      document.getElementById('sumPrice').textContent = fmt(execPrice);
+      document.getElementById('sumTotal').textContent = fmt(execPrice * qty);
+
+      const btn = document.getElementById('submitOrder');
+      btn.className = `order-btn ${state.side}`;
+      btn.textContent = `${state.side === 'buy' ? 'Place Buy' : 'Place Sell'} Order (${a.sym})`;
+    }
+
+    function renderPortfolio() {
+      let equity = 0, cost = 0, count = 0;
+      const rows = Object.entries(state.holdings).filter(([, h]) => h.qty > 0);
+      rows.forEach(([sym, h]) => {
+        const p = getAsset(sym).price;
+        equity += p * h.qty;
+        cost += h.avg * h.qty;
+        count++;
+      });
+      const total = equity + state.cash;
+      const pnl = equity - cost;
+      const pnlPct = cost ? (pnl / cost) * 100 : 0;
+
+      document.getElementById('kpiValue').textContent = fmt(total);
+      document.getElementById('kpiCash').textContent = fmt(state.cash);
+      document.getElementById('kpiPositions').textContent = count;
+      document.getElementById('kpiAlerts').textContent = state.alerts.length;
+
+      const kPnl = document.getElementById('kpiPnl');
+      kPnl.textContent = `${pnl >= 0 ? '+' : '-'}${fmt(Math.abs(pnl))} (${pnl >= 0 ? '+' : ''}${pnlPct.toFixed(2)}%)`;
+      kPnl.className = 'kpi-sub mono ' + (pnl >= 0 ? 'pos' : 'neg');
+
+      document.getElementById('holdingsBody').innerHTML = rows.length ? rows.map(([sym, h]) => {
+        const val = getAsset(sym).price * h.qty;
+        const p = val - h.avg * h.qty;
+        return `<tr>
+          <td><strong>${sym}</strong></td>
+          <td class="mono">${h.qty}</td>
+          <td class="mono">${fmt(h.avg)}</td>
+          <td class="mono">${fmt(val)}</td>
+          <td class="mono ${p >= 0 ? 'pos' : 'neg'}">${p >= 0 ? '+' : '-'}${fmt(Math.abs(p))}</td>
+        </tr>`;
+      }).join('') : `<tr><td colspan="5" style="color:var(--dim);text-align:center;padding:16px">No open positions</td></tr>`;
+    }
+
+    function renderAlerts() {
+      const box = document.getElementById('alertList');
+      box.innerHTML = state.alerts.length ? state.alerts.map((al, i) => `
+        <div class="alert-item">
+          <span><strong>${al.sym}</strong> <span style="color:var(--dim)">target</span> <span class="mono pos">${fmt(al.target)}</span></span>
+          <button class="del-btn" data-idx="${i}" title="Delete alert">×</button>
+        </div>`).join('') : `<div style="font-size:12px;color:var(--dim)">No alerts set yet.</div>`;
+      box.querySelectorAll('.del-btn').forEach(btn => {
+        btn.onclick = () => {
+          state.alerts.splice(Number(btn.dataset.idx), 1);
+          localStorage.setItem('stoxova_alerts', JSON.stringify(state.alerts));
+          renderAlerts();
+          renderPortfolio();
+        };
+      });
+    }
+
+    function showToast(msg, ok = true) {
+      const t = document.getElementById('orderToast');
+      t.textContent = msg;
+      t.style.color = ok ? 'var(--nova)' : 'var(--bear)';
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 3200);
+    }
+
+    function selectAsset(sym) {
+      state.selected = sym;
+      document.getElementById('limitPrice').value = '';
+      renderWatchlist();
+      renderChart();
+      renderTicket();
+    }
+
+    function renderAll(flashMap) {
+      renderTicker();
+      renderWatchlist(flashMap);
+      renderChart();
+      renderTicket();
+      renderPortfolio();
+      renderAlerts();
+    }
+
+    // Event bindings
+    document.getElementById('watchSearch').oninput = (e) => { state.query = e.target.value; renderWatchlist(); };
+    document.getElementById('sectorChips').onclick = (e) => {
+      if (!e.target.matches('.chip')) return;
+      document.querySelectorAll('#sectorChips .chip').forEach(c => c.classList.remove('active'));
+      e.target.classList.add('active');
+      state.sector = e.target.dataset.sector;
+      renderWatchlist();
+    };
+    document.getElementById('tfGroup').onclick = (e) => {
+      if (!e.target.matches('.tf-btn')) return;
+      document.querySelectorAll('.tf-btn').forEach(b => b.classList.remove('active'));
+      e.target.classList.add('active');
+      state.tf = e.target.dataset.tf;
+      renderChart();
+    };
+    document.getElementById('tabBuy').onclick = () => {
+      state.side = 'buy';
+      document.getElementById('tabBuy').classList.add('active');
+      document.getElementById('tabSell').classList.remove('active');
+      renderTicket();
+    };
+    document.getElementById('tabSell').onclick = () => {
+      state.side = 'sell';
+      document.getElementById('tabSell').classList.add('active');
+      document.getElementById('tabBuy').classList.remove('active');
+      renderTicket();
+    };
+    ['orderType', 'limitPrice', 'orderQty'].forEach(id => {
+      document.getElementById(id).addEventListener('input', renderTicket);
+    });
+
+    document.getElementById('submitOrder').onclick = () => {
+      const a = getAsset(state.selected);
+      const isLimit = document.getElementById('orderType').value === 'limit';
+      const price = isLimit ? (parseFloat(document.getElementById('limitPrice').value) || a.price) : a.price;
+      const qty = parseFloat(document.getElementById('orderQty').value);
+      if (!qty || qty <= 0) return showToast('Enter a valid quantity.', false);
+      const cost = price * qty;
+      const pos = state.holdings[a.sym] || { qty: 0, avg: 0 };
+
+      if (state.side === 'buy') {
+        if (cost > state.cash) return showToast('Insufficient buying power.', false);
+        const newQty = pos.qty + qty;
+        pos.avg = ((pos.qty * pos.avg) + cost) / newQty;
+        pos.qty = newQty;
+        state.holdings[a.sym] = pos;
+        state.cash -= cost;
+        showToast(`Bought ${qty} ${a.sym} @ ${fmt(price)}`);
+      } else {
+        if (qty > pos.qty) return showToast(`You only hold ${pos.qty} ${a.sym}.`, false);
+        pos.qty = Number((pos.qty - qty).toFixed(6));
+        if (pos.qty <= 0) delete state.holdings[a.sym];
+        state.cash += cost;
+        showToast(`Sold ${qty} ${a.sym} @ ${fmt(price)}`);
+      }
+      renderPortfolio();
+      renderTicket();
+    };
+
+    document.getElementById('addAlert').onclick = () => {
+      const target = parseFloat(document.getElementById('alertTarget').value);
+      if (!target || target <= 0) return;
+      state.alerts.push({ sym: state.selected, target });
+      localStorage.setItem('stoxova_alerts', JSON.stringify(state.alerts));
+      document.getElementById('alertTarget').value = '';
+      renderAlerts();
+      renderPortfolio();
+    };
+
+    document.getElementById('toggleLive').onclick = () => {
+      state.live = !state.live;
+      document.getElementById('liveDot').classList.toggle('paused', !state.live);
+      document.getElementById('liveLabel').textContent = state.live ? 'Live' : 'Paused';
+    };
+
+    // Command Palette (Ctrl/Cmd + K)
+    const cmdModal = document.getElementById('cmdModal');
+    const cmdInput = document.getElementById('cmdInput');
+    function openCmd() {
+      cmdModal.classList.add('open');
+      cmdInput.value = '';
+      renderCmd();
+      setTimeout(() => cmdInput.focus(), 20);
+    }
+    function closeCmd() { cmdModal.classList.remove('open'); }
+    function renderCmd() {
+      const q = cmdInput.value.toLowerCase();
+      const hits = ASSETS.filter(a => a.sym.toLowerCase().includes(q) || a.name.toLowerCase().includes(q));
+      document.getElementById('cmdList').innerHTML = hits.map(a => `
+        <div class="cmd-item" data-sym="${a.sym}">
+          <span><strong>${a.sym}</strong> <span style="color:var(--muted);margin-left:6px">${a.name}</span></span>
+          <span class="mono">${fmt(a.price)}</span>
+        </div>`).join('');
+      document.querySelectorAll('.cmd-item').forEach(el => {
+        el.onclick = () => { selectAsset(el.dataset.sym); closeCmd(); };
+      });
+    }
+    document.getElementById('openCmd').onclick = openCmd;
+    cmdInput.oninput = renderCmd;
+    cmdModal.onclick = (e) => { if (e.target === cmdModal) closeCmd(); };
+    window.addEventListener('keydown', (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openCmd(); }
+      if (e.key === 'Escape') closeCmd();
+    });
+
+    // Simulated Live Price Feed
+    setInterval(() => {
+      if (!state.live) return;
+      const flashMap = {};
+      ASSETS.forEach(a => {
+        if (Math.random() > 0.55) return;
+        const delta = (Math.random() - 0.49) * a.price * 0.0035;
+        a.price = Math.max(1, a.price + delta);
+        flashMap[a.sym] = delta >= 0 ? 'flash-up' : 'flash-down';
+        const s = state.series[a.sym]['1D'];
+        s.push(a.price);
+        if (s.length > 60) s.shift();
+      });
+      renderAll(flashMap);
+    }, 2400);
+
+    renderAll();
+  </script>
+</body>
+</html>
